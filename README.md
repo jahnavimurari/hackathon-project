@@ -11,6 +11,8 @@ An AI-assisted campus lost and found starter application. The Flask API uses Pos
 
 The demo seeds no credentials. Register an account at the UI; to create an administrator, set `ADMIN_EMAIL` to the account email before registration. Use a production PostgreSQL URL, HTTPS, secure upload storage, SMTP, and secret manager before public deployment.
 
+To fill an existing local account with clearly marked demo reports and rule-based sample matches, run `python backend/seed_demo.py` when there is exactly one user. If there are multiple accounts, pass `--email account@example.com`. The seeder is idempotent and does not change or remove real reports.
+
 ## Deploy on Vercel Services
 
 The root `vercel.json` defines independent `backend` (Flask) and `frontend` (Vite) services. The public `/api/*` path routes to Flask; all other paths route to the Vite SPA. The Flask service exports `app` as `run:app`. The browser uses same-origin `/api` requests, so no private service binding is needed.
