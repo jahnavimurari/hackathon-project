@@ -24,3 +24,20 @@ def test_password_policy():
     app=create_app({"TESTING":True,"SQLALCHEMY_DATABASE_URI":"sqlite:///:memory:","JWT_SECRET_KEY":"test-secret"})
     with app.app_context(): db.drop_all(); db.create_all()
     assert app.test_client().post('/api/auth/register',json={"name":"A","email":"a@b.com","password":"short"}).status_code==400
+
+def test_authenticated_image_upload_and_validation(tmp_path, monkeypatch):
+    from io import BytesIO
+    from PIL import Image
+    from app import routes
+    monkeypatch.setattr(routes, "UPLOAD_DIR", tmp_path)
+    app=create_app({"TESTING":True,"SQLALCHEMY_DATABASE_URI":"sqlite:///:memory:","JWT_SECRET_KEY":"test-secret-long-enough"})
+    with app.app_context(): db.drop_all(); db.create_all()
+    client=app.test_client()
+    token=client.post('/api/auth/register',json={"name":"Alex","email":"alex@example.com","password":"long-password-123"}).json['token']
+    headers={"Authorization":f"Bearer {token}"}
+    image=BytesIO(); Image.new('RGB',(8,8),(30,80,140)).save(image,format='PNG'); image.seek(0)
+    uploaded=client.post('/api/uploads',headers=headers,data={"file":(image,"item.png")},content_type='multipart/form-data')
+    assert uploaded.status_code==201
+    assert client.get(uploaded.json['image_url']).status_code==200
+    invalid=client.post('/api/uploads',headers=headers,data={"file":(BytesIO(b"not an image"),"item.png")},content_type='multipart/form-data')
+    assert invalid.status_code==400

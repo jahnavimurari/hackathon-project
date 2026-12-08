@@ -1,6 +1,10 @@
 from datetime import datetime, timezone, timedelta
-from flask import Blueprint, jsonify, request
+from io import BytesIO
+from pathlib import Path
+from uuid import uuid4
+from flask import Blueprint, jsonify, request, send_from_directory
 from sqlalchemy import or_, case
+from PIL import Image, UnidentifiedImageError
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
 from werkzeug.security import generate_password_hash
 from . import db
@@ -8,9 +12,36 @@ from .models import User, Item, Match, Verification, AgentExecutionLog
 from .services.matching import run_matching, DecisionAgent, VerificationAgent
 
 api = Blueprint("api", __name__)
+UPLOAD_DIR=Path(__file__).resolve().parents[1]/"uploads"
 CATEGORIES = {"Electronics", "ID Cards", "Wallets", "Bags", "Books", "Clothing", "Accessories", "Keys", "Other"}
 def err(message, status=400): return jsonify({"error": message}), status
 def current_user(): return db.session.get(User, int(get_jwt_identity()))
+
+@api.post("/uploads")
+@jwt_required()
+def upload_image():
+    image=request.files.get("file")
+    if not image or not image.filename: return err("Choose an image to upload.")
+    extension=Path(image.filename).suffix.lower()
+    raw=image.read(5*1024*1024+1)
+    if len(raw)>5*1024*1024: return err("Image must be 5 MB or smaller.",413)
+    formats={".jpg":raw.startswith(b"\xff\xd8\xff"),".jpeg":raw.startswith(b"\xff\xd8\xff"),".png":raw.startswith(b"\x89PNG\r\n\x1a\n"),".webp":len(raw)>12 and raw[:4]==b"RIFF" and raw[8:12]==b"WEBP"}
+    if extension not in formats or not formats[extension]: return err("Upload a valid JPG, PNG, or WEBP image.")
+    try:
+        decoded=Image.open(BytesIO(raw))
+        if decoded.width>10000 or decoded.height>10000: return err("Image dimensions must be 10000 pixels or smaller.")
+        decoded.verify()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        return err("The uploaded file is not a valid image.")
+    UPLOAD_DIR.mkdir(parents=True,exist_ok=True)
+    filename=f"{uuid4().hex}{extension}"
+    (UPLOAD_DIR/filename).write_bytes(raw)
+    return jsonify({"image_url":f"/api/uploads/{filename}","size":len(raw)}),201
+
+@api.get("/uploads/<filename>")
+def uploaded_image(filename):
+    if not filename.endswith((".jpg",".jpeg",".png",".webp")) or len(filename)>45: return err("Image not found.",404)
+    return send_from_directory(UPLOAD_DIR,filename,conditional=True,max_age=3600)
 
 @api.post("/auth/register")
 def register():

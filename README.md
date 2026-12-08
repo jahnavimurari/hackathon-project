@@ -11,6 +11,12 @@ An AI-assisted campus lost and found starter application. The Flask API uses Pos
 
 The demo seeds no credentials. Register an account at the UI; to create an administrator, set `ADMIN_EMAIL` to the account email before registration. Use a production PostgreSQL URL, HTTPS, secure upload storage, SMTP, and secret manager before public deployment.
 
+## Deploy on Vercel Services
+
+The root `vercel.json` defines independent `backend` (Flask) and `frontend` (Vite) services. The public `/api/*` path routes to Flask; all other paths route to the Vite SPA. The Flask service exports `app` as `run:app`. The browser uses same-origin `/api` requests, so no private service binding is needed.
+
+In Vercel, select **Services** as the project framework and configure `DATABASE_URL` to a managed PostgreSQL database and `JWT_SECRET_KEY` as a strong secret. Do not set `VITE_API_URL` for this same-domain deployment. Local uploads currently use the backend filesystem; Vercel function filesystems are ephemeral, so configure durable object storage before relying on uploaded images in production. Vercel Services and its settings may require project access/availability in your account.
+
 ## Architecture
 
 React + TypeScript frontend; Flask REST API with SQLAlchemy persistence; matching pipeline composed of image, description, location/time, decision, verification, and notification agents. The initial implementation uses transparent rule-based scoring and makes no claim of model-generated vision predictions. Image URLs are accepted as metadata; configure a private object-storage provider before enabling uploads.
