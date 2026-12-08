@@ -4,7 +4,7 @@ button:not(:disabled):active,.btn:not(:disabled):active{transform:scale(.98)}
 .itemcard:hover .itemvisual img,.compareitem:hover .compareimg img{transform:scale(1.035)}
 .searchbar:focus-within{border-color:#8b9ae0;box-shadow:0 0 0 3px #596fc018}
 .nav a{position:relative}.nav a::after{content:"";position:absolute;height:2px;left:0;right:0;bottom:-9px;border-radius:2px;background:#566bc8;transform:scaleX(0);transform-origin:left;transition:transform .2s ease}.nav a.active::after{transform:scaleX(1)}
-.brandmark{position:relative;width:46px;height:46px;flex:none;border-radius:0;background:#eef1ff;color:transparent;overflow:hidden}.brandmark svg{display:none}.brandmark::after{content:"";position:absolute;inset:0;background:url('../Glossy%20F%20Magnifying%20Pin%20Logo.webp') center/contain no-repeat}.footbrand{position:relative;padding-left:27px}.footbrand::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:23px;height:23px;background:url('../Glossy%20F%20Magnifying%20Pin%20Logo.webp') center/contain no-repeat}
+.brandmark{position:relative;width:46px;height:46px;flex:none;border-radius:0;background:#eef1ff;color:transparent;overflow:hidden}.brandmark svg{display:none}.brandmark::after{content:"";position:absolute;inset:0;background:url('./logo-96.webp') center/contain no-repeat}.footbrand{position:relative;padding-left:27px}.footbrand::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:23px;height:23px;background:url('./logo-96.webp') center/contain no-repeat}
 .profilemenu{animation:menu-enter .16s ease-out both}.itemgrid .itemcard{animation:card-enter .28s ease-out both}.itemgrid .itemcard:nth-child(2){animation-delay:35ms}.itemgrid .itemcard:nth-child(3){animation-delay:70ms}.itemgrid .itemcard:nth-child(4){animation-delay:105ms}.itemgrid .itemcard:nth-child(5){animation-delay:140ms}.itemgrid .itemcard:nth-child(6){animation-delay:175ms}
 @keyframes menu-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}@keyframes card-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .filterpanel{animation:filter-enter .2s ease-out both}
@@ -27,3 +27,33 @@ button:not(:disabled):active,.btn:not(:disabled):active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.itemcard:hover,.btn:hover{transform:none}}
 @media(max-width:1023px){.page{max-width:94vw}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.itemgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.analyticsgrid,.dashboardlower{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.stats{grid-template-columns:1fr}.analyticsgrid,.dashboardlower{grid-template-columns:1fr}.matchcompare{grid-template-columns:1fr;gap:12px}.compareitem{grid-template-columns:84px 1fr}.compareimg{width:84px;height:76px}.connection{flex-direction:row;width:100%}.connectionline{width:35%}.connectionline:last-child{display:none}.itemgrid{grid-template-columns:1fr}}
+.route-stage{animation:route-enter .16s ease-out}
+@keyframes route-enter{from{opacity:.92;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.notice{display:flex;justify-content:space-between;align-items:center;gap:10px}.notice button{border:0;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
+.matchskeleton{height:210px;border-radius:14px;margin-top:24px}
+.verify-modal{width:min(100%,540px);margin:0;position:relative}
+.verify-modal .eyebrow{margin-bottom:8px}
+.notifwrap{position:relative}.notifbtn{position:relative;display:grid;place-items:center;padding:6px}.notifbadge{position:absolute;top:0;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#4f46e5;color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center}
+.notifmenu{position:absolute;right:0;top:40px;z-index:25;width:min(90vw,320px);background:#fff;border:1px solid #e8ecf2;border-radius:12px;box-shadow:0 16px 42px #1d315a1c;padding:12px;display:grid;gap:8px}
+.notifmenu-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding-bottom:6px;border-bottom:1px solid #f0f2f6}
+.notifmenu-list{display:grid;gap:6px;max-height:280px;overflow:auto}
+.notifitem{border:1px solid #eef1f6;background:#fff;border-radius:9px;padding:9px 10px;text-align:left;display:grid;gap:3px;cursor:pointer}
+.notifitem.unread{background:#f5f7ff;border-color:#dde3fb}
+.notifitem strong{font-size:10px;color:#172554}.notifitem small{font-size:9px;color:#66748e;line-height:1.4}.notifitem span{font-size:8px;color:#94a3b8}
+.notifempty{margin:8px 0;font-size:10px;color:#7b879b;text-align:center;padding:12px 6px}
+.notifall{display:flex;align-items:center;justify-content:center;gap:5px;padding-top:8px;border-top:1px solid #f0f2f6;font-size:10px;font-weight:700;color:#4f46e5}
+.profilemenu a{padding:7px 8px;border-radius:7px;display:flex;gap:7px;align-items:center;color:#45536c;font-size:10px;font-weight:600}
+.profilemenu a:hover{background:#f4f6fc}
+.myreports-list,.notif-list{display:grid;gap:12px;margin-top:16px}
+.myreport-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.myreport-info{flex:1;min-width:220px;display:grid;gap:6px}
+.myreport-info h3{margin:0;font:700 15px Manrope,sans-serif}.myreport-info p{margin:0;font-size:11px;color:#6f7c93}
+.myreport-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.myreport-top small{font-size:10px;color:#7d899e;font-weight:600}
+.myreport-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#8994a6}.myreport-meta span{display:flex;align-items:center;gap:4px}
+.myreport-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notif-card{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.notif-card.unread{border-color:#c9d3f8;background:#fafbff}
+.notif-card-top{display:flex;align-items:center;gap:10px;margin-bottom:5px}.notif-card-top strong{font-size:13px}.notif-card-top small{font-size:9px;color:#8994a8}
+.notif-card p{margin:0;font-size:11px;color:#64748b}.notif-card small{font-size:9px;color:#8994a8}
+.notif-card-actions{display:flex;align-items:center;gap:10px}
+.emptyclaim{display:grid;gap:10px;justify-items:start}

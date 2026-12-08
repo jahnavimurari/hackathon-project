@@ -59,6 +59,7 @@ class Verification(db.Model):
     answer_hash = db.Column(db.String(256), nullable=False)
     status = db.Column(db.String(24), default="Pending", nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=now, nullable=False)
+    match = db.relationship("Match")
 
 class AgentExecutionLog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -69,3 +70,44 @@ class AgentExecutionLog(db.Model):
     status = db.Column(db.String(24), nullable=False)
     result_summary = db.Column(db.String(300), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=now, nullable=False, index=True)
+
+class Notification(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    title = db.Column(db.String(140), nullable=False)
+    message = db.Column(db.String(400), nullable=False)
+    kind = db.Column(db.String(40), default="info", nullable=False)
+    link = db.Column(db.String(120), default="/matches", nullable=False)
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=now, nullable=False, index=True)
+    def public(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "message": self.message,
+            "kind": self.kind,
+            "link": self.link,
+            "is_read": self.is_read,
+            "created_at": self.created_at.isoformat(),
+        }
+
+class RecoveryRecord(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    match_id = db.Column(db.Integer, db.ForeignKey("match.id"), nullable=True, index=True)
+    lost_item_id = db.Column(db.Integer, db.ForeignKey("item.id"), nullable=True, index=True)
+    found_item_id = db.Column(db.Integer, db.ForeignKey("item.id"), nullable=True)
+    owner_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    finder_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    handover_note = db.Column(db.String(400), default="", nullable=False)
+    recovered_at = db.Column(db.DateTime(timezone=True), default=now, nullable=False, index=True)
+    lost_item = db.relationship("Item", foreign_keys=[lost_item_id])
+    found_item = db.relationship("Item", foreign_keys=[found_item_id])
+    def public(self):
+        return {
+            "id": self.id,
+            "match_id": self.match_id,
+            "lost_item": self.lost_item.public() if self.lost_item else None,
+            "found_item": dict(self.found_item.public(), description="Verified recovery.", color="", brand="") if self.found_item else None,
+            "handover_note": self.handover_note,
+            "recovered_at": self.recovered_at.isoformat(),
+        }

@@ -47,11 +47,25 @@ class DecisionAgent:
 
 class VerificationAgent:
     name = "verification"
-    def question(self, item): return f"Describe one private identifying detail of your {item.category.lower()} that is not shown in the public report."
+    def question(self, item):
+        prompts = []
+        if getattr(item, "brand", None):
+            prompts.append(f"What brand or manufacturer is your {item.category.lower()}?")
+        if getattr(item, "color", None):
+            prompts.append(f"What primary color or finish does this {item.category.lower()} have?")
+        prompts.append(f"Describe one private identifying mark, accessory, or content inside your {item.category.lower()} that is not shown in the public listing.")
+        return " ".join(prompts)
 
 class NotificationAgent:
     name = "notification"
-    def notification(self, match): return {"match_id": match.id, "score": match.score, "type": "potential_match"}
+    def notification(self, match):
+        return {
+            "match_id": match.id,
+            "score": match.score,
+            "type": "high_confidence_match" if match.score >= 85 else "potential_match",
+            "title": "High-confidence match found" if match.score >= 85 else "Potential match found",
+            "message": f"A {match.score}% similarity match was identified for '{match.lost.name}'.",
+        }
 
 def run_matching(lost, found):
     # Six focused agents: image, description, location/time, decision, verification, notification.
