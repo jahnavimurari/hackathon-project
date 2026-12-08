@@ -35,10 +35,10 @@ export function Dashboard({ user }: { user: User }) {
   const hasPieData = recovered + pending + unmatched > 0;
   const pieData = hasPieData
     ? [
-        { name: 'Recovered', value: recovered },
-        { name: 'Pending verification', value: pending },
-        { name: 'Unmatched', value: unmatched },
-      ]
+      { name: 'Recovered', value: recovered },
+      { name: 'Pending verification', value: pending },
+      { name: 'Unmatched', value: unmatched },
+    ]
     : [{ name: 'No reports yet', value: 1 }];
   const pieColors = hasPieData ? ['#55aa8d', '#e8a74f', '#cbd3e3'] : ['#edf0f5'];
 
