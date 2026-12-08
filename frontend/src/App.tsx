@@ -41,9 +41,17 @@ function readStoredUser(): User | null {
   try {
     const token = localStorage.getItem('token');
     const raw = localStorage.getItem('user');
-    if (!token || !raw) return null;
-    return JSON.parse(raw);
+    if (!token || !raw || token === 'undefined' || raw === 'undefined') return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.name !== 'string') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      return null;
+    }
+    return parsed;
   } catch {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     return null;
   }
 }
@@ -374,6 +382,10 @@ function Auth({ setUser }: { setUser: (u: User) => void }) {
     const d = Object.fromEntries(new FormData(e.currentTarget));
     try {
       const r = await api.post(`/auth/${mode}`, d);
+      if (!r.data || typeof r.data !== 'object' || typeof r.data.token !== 'string' || !r.data.user?.name) {
+        setError('Unexpected response from authentication service.');
+        return;
+      }
       localStorage.setItem('token', r.data.token);
       localStorage.setItem('user', JSON.stringify(r.data.user));
       setUser(r.data.user);
@@ -466,9 +478,14 @@ function Browse() {
       },
     })
       .then((r) => {
+        if (!Array.isArray(r.data?.items)) {
+          setItems([]);
+          setError('Unexpected response from reports API.');
+          return;
+        }
         setItems(r.data.items);
-        setPages(r.data.pages);
-        setTotal(r.data.total);
+        setPages(Number(r.data.pages) || 1);
+        setTotal(Number(r.data.total) || 0);
       })
       .catch((e) => setError(errorMessage(e)))
       .finally(() => setLoading(false));

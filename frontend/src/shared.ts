@@ -43,9 +43,16 @@ export type Agent = { agent: string; task: string; status: string; summary: stri
 
 export const categories = ['Electronics', 'ID Cards', 'Wallets', 'Bags', 'Books', 'Clothing', 'Accessories', 'Keys', 'Other'];
 
-export const errorMessage = (e: any) => {
-  if (e?.response?.status === 401) {
-    return e?.response?.data?.error || e?.response?.data?.msg || 'Your session expired. Please sign in again.';
+export const errorMessage = (e: any): string => {
+  const candidate = e?.response?.data?.error ?? e?.response?.data?.msg;
+  if (typeof candidate === 'string' && candidate.trim()) {
+    return candidate;
   }
-  return e?.response?.data?.error || e?.response?.data?.msg || 'We could not reach the service. Check that the backend is running.';
+  if (e?.response?.status === 401) {
+    return 'Your session expired. Please sign in again.';
+  }
+  if (e?.response?.status >= 500) {
+    return 'The backend service returned an error. Check server logs or environment variables.';
+  }
+  return 'We could not reach the service. Check that the backend is running.';
 };

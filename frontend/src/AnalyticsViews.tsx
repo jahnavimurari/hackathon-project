@@ -10,7 +10,19 @@ export function Dashboard({ user }: { user: User }) {
 
   const load = useCallback(() => {
     setError('');
-    api.get('/dashboard').then((r) => setD(r.data)).catch((e) => setError(errorMessage(e)));
+    api.get('/dashboard')
+      .then((r) => {
+        if (!r.data || typeof r.data !== 'object' || !Array.isArray(r.data.monthly)) {
+          setError('Unexpected response from dashboard API.');
+          return;
+        }
+        setD({
+          ...r.data,
+          recent: Array.isArray(r.data.recent) ? r.data.recent : [],
+          agent_activity: Array.isArray(r.data.agent_activity) ? r.data.agent_activity : [],
+        });
+      })
+      .catch((e) => setError(errorMessage(e)));
   }, []);
 
   useEffect(() => {

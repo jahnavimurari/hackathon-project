@@ -46,6 +46,18 @@ def test_production_requires_explicit_jwt_secret(monkeypatch):
     with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
         create_app()
 
+
+def test_vercel_missing_secret_returns_diagnostic_json(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("FLASK_ENV", "development")
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    app = create_app()
+    client = app.test_client()
+    health = client.get('/api/health')
+    assert health.status_code == 503
+    assert "JWT_SECRET_KEY" in health.json["config_error"]
+
 def test_dashboard_returns_six_months_with_aggregated_counts():
     app=create_app({"TESTING":True,"SQLALCHEMY_DATABASE_URI":"sqlite:///:memory:","JWT_SECRET_KEY":"test-secret-that-is-at-least-32-bytes"})
     with app.app_context(): db.drop_all(); db.create_all()
