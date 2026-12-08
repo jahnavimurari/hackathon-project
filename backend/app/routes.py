@@ -14,7 +14,7 @@ from .models import User, Item, Match, Verification, AgentExecutionLog, Notifica
 from .services.matching import run_matching, DecisionAgent, VerificationAgent, NotificationAgent
 
 api = Blueprint("api", __name__)
-UPLOAD_DIR = Path(__file__).resolve().parents[1] / "uploads"
+UPLOAD_DIR = Path("/tmp/uploads") if os.getenv("VERCEL") == "1" else Path(__file__).resolve().parents[1] / "uploads"
 CATEGORIES = {"Electronics", "ID Cards", "Wallets", "Bags", "Books", "Clothing", "Accessories", "Keys", "Other"}
 ALLOWED_STATUSES = {"Open", "Matching", "Verification Pending", "Under Admin Review", "Approved", "Recovered", "Closed"}
 
